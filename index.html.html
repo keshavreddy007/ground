@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ground — Come Back to Yourself</title>
+<meta name="description" content="Ground is a digital detox platform for Gen Z. Step away from the feed, reconnect with yourself and the people around you, and rediscover what being present feels like.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://grounddetox.co">
+
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="https://grounddetox.co">
+<meta property="og:title"       content="Ground — Come Back to Yourself">
+<meta property="og:description" content="A digital detox platform for Gen Z. Step away from the feed and come back to what matters.">
+<meta property="og:image"       content="https://grounddetox.co/ground-og-image.jpg">
+
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:site"        content="@grounddetox">
+<meta name="twitter:title"       content="Ground — Come Back to Yourself">
+<meta name="twitter:description" content="A digital detox platform for Gen Z. Step away from the feed and come back to what matters.">
+<meta name="twitter:image"       content="https://grounddetox.co/ground-og-image.jpg">
+
+<meta name="theme-color" content="#1C2B1A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231C2B1A'/><text x='50%25' y='55%25' font-size='20' font-family='Georgia,serif' text-anchor='middle' dominant-baseline='middle' fill='%23F0E8D5'>G</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<style>
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --moss:      #1C2B1A;
+  --parchment: #F0E8D5;
+  --umber:     #8B6F47;
+  --charcoal:  #1A1A18;
+  --fog:       #D4CFC8;
+  --sage:      #A8B89A;
+  --fog-dim:   rgba(212,207,200,0.5);
+}
+
+/* FIX: scroll-padding-top so anchors clear the fixed nav */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  background: var(--moss);
+  color: var(--parchment);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  /* Page load fade-in */
+  opacity: 0;
+  animation: pageIn .6s ease .1s forwards;
+}
+@keyframes pageIn { to { opacity: 1; } }
+
+/* Paper grain — z-index 1 so it never blocks clicks */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.032; pointer-events: none; z-index: 1; mix-blend-mode: multiply;
+}
+
+/* FIX: prefers-reduced-motion — disable all animations globally */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  body { opacity: 1; animation: none; }
+}
+
+/* ── FOCUS VISIBLE ── */
+:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) { outline: none; }
+
+/* ── PROGRESS BAR ── */
+#progress-bar {
+  position: fixed; top: 0; left: 0;
+  height: 2px; width: 0%;
+  background: var(--sage);
+  z-index: 9999;
+  transition: width .08s linear;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 26px 56px;
+  transition: background .4s ease, border-color .4s ease;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(26,26,24,0.92);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(168,184,154,0.1);
+}
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 400;
+  letter-spacing: 0.22em; color: var(--parchment);
+  text-transform: uppercase; text-decoration: none;
+  transition: color .2s; position: relative;
+}
+.nav-logo::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 1px; background: var(--sage);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .3s ease;
+}
+.nav-logo:hover { color: var(--sage); }
+.nav-logo:hover::after { transform: scaleX(1); }
+
+.nav-cta {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 400;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--charcoal); background: var(--parchment);
+  border: none; padding: 11px 28px; border-radius: 100px;
+  cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .15s;
+  text-decoration: none; display: inline-block;
+}
+.nav-cta:hover { background: var(--sage); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+
+@media (max-width: 600px) {
+  nav { padding: 20px 24px; }
+  .nav-logo { font-size: 20px; }
+  .nav-cta { font-size: 11px; padding: 9px 18px; }
+}
+
+/* ── HERO ── */
+#hero {
+  /* FIX: 100svh for iOS Safari URL bar — fallback to 100vh */
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--moss);
+  display: grid; grid-template-columns: 55% 45%;
+  align-items: center;
+  padding: 100px 56px 80px; gap: 0;
+  position: relative; overflow: hidden;
+}
+#hero::after {
+  content: ''; position: absolute;
+  right: 8%; top: 50%; transform: translateY(-50%);
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(168,184,154,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-text { z-index: 2; padding-right: 32px; }
+
+.hero-kicker {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 32px;
+  opacity: 0; transform: translateY(16px);
+  animation: fadeUp .7s ease forwards .2s;
+}
+.hero-kicker-line { width: 32px; height: 1px; background: var(--sage); opacity: 0.6; flex-shrink: 0; }
+.hero-kicker span {
+  font-family: 'DM Sans', sans-serif; font-size: 11px;
+  letter-spacing: 0.28em; text-transform: uppercase; color: var(--sage);
+}
+
+.hero-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 6.5vw, 100px);
+  font-weight: 300; line-height: 1.0;
+  letter-spacing: -0.01em; color: var(--parchment);
+  margin-bottom: 40px;
+}
+.hero-headline .line { display: block; overflow: hidden; }
+.hero-headline .line span {
+  display: block; opacity: 0; transform: translateY(100%);
+  animation: lineUp .9s cubic-bezier(.16,1,.3,1) forwards;
+}
+.line:nth-child(1) span { animation-delay: .35s; }
+.line:nth-child(2) span { animation-delay: .52s; }
+.line:nth-child(3) span { animation-delay: .67s; }
+.line:nth-child(4) span { animation-delay: .80s; }
+
+.hero-sub {
+  font-size: 16px; line-height: 1.78; color: var(--fog-dim);
+  max-width: 400px; margin-bottom: 48px;
+  opacity: 0; transform: translateY(16px);
+  animation: fadeUp .9s ease forwards 1.05s;
+}
+
+.hero-actions {
+  display: flex; align-items: center; gap: 24px;
+  opacity: 0; animation: fadeUp .9s ease forwards 1.2s;
+}
+.btn-primary {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 400;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--charcoal); background: var(--parchment);
+  padding: 16px 42px; border: none; border-radius: 2px;
+  cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  text-decoration: none; display: inline-block;
+}
+.btn-primary:hover { background: var(--sage); transform: translateY(-2px); box-shadow: 0 10px 36px rgba(0,0,0,0.25); }
+
+.hero-note {
+  font-size: 11px; color: rgba(168,184,154,0.45); letter-spacing: 0.06em;
+}
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute; bottom: 36px; left: 56px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; animation: fadeUp .8s ease forwards 1.7s;
+  transition: opacity .5s ease;
+}
+.scroll-hint.hidden { opacity: 0 !important; pointer-events: none; }
+.scroll-hint-track {
+  width: 1px; height: 40px;
+  background: rgba(168,184,154,0.15); position: relative; overflow: hidden;
+}
+.scroll-hint-track::after {
+  content: ''; position: absolute; top: -100%; left: 0;
+  width: 100%; height: 100%; background: var(--sage);
+  animation: scrollLine 2s ease-in-out infinite 2.2s;
+}
+@keyframes scrollLine { 0% { top: -100%; } 50% { top: 0%; } 100% { top: 100%; } }
+.scroll-hint span {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(168,184,154,0.4);
+  writing-mode: vertical-rl; transform: rotate(180deg);
+}
+
+/* Sphere */
+.sphere-wrap {
+  display: flex; justify-content: center; align-items: center;
+  position: relative; z-index: 1;
+  opacity: 0; animation: fadeUp 1.4s ease forwards .5s;
+}
+.sphere {
+  width: 360px; height: 360px; border-radius: 50%;
+  animation: sphereRotate 20s linear infinite;
+  background: radial-gradient(circle at 35% 35%,
+    #3a5c34 0%, #2a4228 25%, #1c2b1a 55%, #0e1a0d 80%, #060e05 100%);
+  box-shadow:
+    inset -60px -40px 80px rgba(0,0,0,0.55),
+    inset 40px 30px 60px rgba(90,130,70,0.12),
+    0 0 100px rgba(28,43,26,0.5);
+  flex-shrink: 0; position: relative;
+}
+.sphere::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(168,184,154,0.14) 0%, transparent 50%);
+}
+.sphere-ring {
+  position: absolute; width: 420px; height: 420px;
+  border-radius: 50%; border: 1px solid rgba(168,184,154,0.08);
+  animation: ringPulse 7s ease-in-out infinite;
+}
+.sphere-ring:nth-child(2) {
+  width: 490px; height: 490px;
+  border-color: rgba(168,184,154,0.04); animation-delay: 2.5s;
+}
+@keyframes sphereRotate {
+  0%   { transform: rotateY(0deg)   rotateX(6deg); }
+  100% { transform: rotateY(360deg) rotateX(6deg); }
+}
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.015); }
+}
+
+@media (max-width: 900px) {
+  #hero { grid-template-columns: 1fr; padding: 110px 24px 80px; }
+  .sphere-wrap { display: none; }
+  #hero::after { display: none; }
+  .hero-text { padding-right: 0; }
+  .hero-sub { max-width: 100%; }
+  .scroll-hint { left: 24px; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 14px; }
+}
+
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes lineUp { to { opacity: 1; transform: translateY(0); } }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0; transform: translateY(44px);
+  transition: opacity .95s cubic-bezier(.16,1,.3,1), transform .95s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+section { position: relative; }
+
+.section-label {
+  font-family: 'DM Sans', sans-serif; font-size: 10px;
+  letter-spacing: 0.32em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 18px; display: block;
+}
+
+/* ── WHAT IS GROUND ── */
+#what { background: var(--parchment); color: var(--charcoal); padding: 128px 56px; }
+#what .inner { max-width: 1100px; margin: 0 auto; }
+
+.what-header {
+  display: flex; align-items: flex-end;
+  justify-content: space-between; gap: 40px;
+  margin-bottom: 64px; flex-wrap: wrap;
+}
+#what h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 4.2vw, 64px); font-weight: 300;
+  line-height: 1.1; max-width: 480px; color: var(--charcoal); margin: 0;
+}
+.what-note {
+  font-size: 13px; line-height: 1.7; color: var(--umber);
+  opacity: 0.65; max-width: 240px; text-align: right; flex-shrink: 0;
+}
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+
+.card {
+  background: #e9e1cc; padding: 48px 40px;
+  border-top: 2px solid transparent;
+  /* FIX: removed transform-style: preserve-3d — conflicts with overflow: hidden */
+  will-change: transform;
+  /* FIX: removed 'transform' from transition — was overriding .reveal's 0.95s transform transition */
+  transition: background .3s ease, border-color .3s ease;
+  position: relative; overflow: hidden;
+}
+.card::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 0; right: 0; height: 0;
+  background: rgba(28,43,26,0.04);
+  transition: height .3s ease;
+}
+.card:hover { background: #e3dac5; border-top-color: var(--umber); }
+.card:hover::after { height: 100%; }
+
+.card-index {
+  font-family: 'Cormorant Garamond', serif; font-size: 12px;
+  font-weight: 300; color: var(--umber);
+  letter-spacing: 0.14em; opacity: 0.5;
+  margin-bottom: 52px; display: block;
+}
+.card h3 {
+  font-family: 'Cormorant Garamond', serif; font-size: 28px;
+  font-weight: 400; margin-bottom: 16px; color: var(--charcoal);
+  letter-spacing: 0.01em; line-height: 1.2; position: relative; z-index: 1;
+}
+.card p {
+  font-size: 14px; line-height: 1.82; color: #5a4e3e;
+  font-weight: 300; position: relative; z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .cards { grid-template-columns: 1fr; gap: 2px; }
+  #what { padding: 80px 24px; }
+  .what-note { display: none; }
+  .what-header { margin-bottom: 48px; }
+}
+
+/* ── PROBLEM ── */
+#problem { background: var(--charcoal); padding: 148px 56px; }
+#problem .inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 96px; align-items: center;
+}
+/* FIX: min-width: 0 is the correct grid property (flex-shrink was wrong context) */
+.stat-block { min-width: 0; }
+.stat-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(96px, 14vw, 180px); font-weight: 300;
+  line-height: 0.9; color: var(--parchment);
+  letter-spacing: -0.04em; display: block;
+}
+.stat-unit {
+  font-family: 'DM Sans', sans-serif; font-size: 11px;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--sage); margin-top: 18px; display: block;
+}
+.stat-track {
+  width: 0%; height: 1px;
+  background: var(--sage); margin-top: 24px; opacity: 0.4;
+  transition: width 2s cubic-bezier(.16,1,.3,1);
+}
+.stat-track.run { width: 100%; }
+.stat-context {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(22px, 2.6vw, 36px); font-weight: 300;
+  font-style: italic; line-height: 1.45; color: var(--fog); margin-bottom: 28px;
+}
+.stat-context em { color: var(--parchment); font-style: normal; }
+.stat-copy { font-size: 15px; line-height: 1.85; color: var(--fog-dim); max-width: 400px; }
+
+@media (max-width: 768px) {
+  #problem { padding: 80px 24px; }
+  #problem .inner { grid-template-columns: 1fr; gap: 48px; }
+}
+
+/* ── TEASER ── */
+#teaser {
+  background: var(--moss); padding: 0;
+  border-top: 1px solid rgba(168,184,154,0.1);
+  overflow: hidden; position: relative;
+}
+#teaser::before {
+  content: 'Ground';
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(160px, 22vw, 340px);
+  font-weight: 300; letter-spacing: -0.02em;
+  color: rgba(168,184,154,0.045);
+  position: absolute; bottom: -0.12em; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap; pointer-events: none;
+  user-select: none; line-height: 1;
+}
+.teaser-inner {
+  max-width: 860px; margin: 0 auto;
+  padding: 140px 56px; text-align: center; position: relative; z-index: 2;
+}
+#teaser h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(40px, 5.5vw, 80px); font-weight: 300;
+  line-height: 1.08; color: var(--parchment);
+  margin-bottom: 28px; letter-spacing: -0.01em;
+}
+#teaser p {
+  font-size: 16px; line-height: 1.8; color: var(--fog-dim);
+  max-width: 380px; margin: 0 auto 52px;
+}
+.btn-teaser {
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 400;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--moss); background: var(--sage);
+  padding: 16px 48px; border: none; border-radius: 2px;
+  cursor: pointer; text-decoration: none; display: inline-block;
+  transition: background .2s, transform .15s, box-shadow .2s;
+}
+.btn-teaser:hover { background: var(--parchment); transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+
+@media (max-width: 768px) { .teaser-inner { padding: 88px 24px; } }
+
+/* ── WAITLIST ── */
+#waitlist { background: var(--parchment); padding: 128px 56px; }
+#waitlist .inner { max-width: 520px; margin: 0 auto; text-align: center; }
+
+.waitlist-eyebrow {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin-bottom: 28px;
+}
+.waitlist-eyebrow-line { width: 28px; height: 1px; background: var(--umber); opacity: 0.3; }
+.waitlist-eyebrow span {
+  font-size: 10px; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--umber); opacity: 0.6;
+}
+
+.waitlist-count {
+  display: inline-block;
+  font-size: 11px; letter-spacing: 0.1em;
+  color: rgba(139,111,71,0.5); margin-bottom: 32px;
+  font-family: 'DM Sans', sans-serif;
+}
+.waitlist-count strong { color: var(--umber); font-weight: 400; }
+
+#waitlist h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 4vw, 54px); font-weight: 300;
+  font-style: italic; color: var(--charcoal); line-height: 1.2; margin-bottom: 12px;
+}
+#waitlist .sub {
+  font-size: 14px; line-height: 1.7; color: var(--umber);
+  margin-bottom: 60px; opacity: 0.7;
+}
+
+.form-group { margin-bottom: 40px; text-align: left; position: relative; }
+.form-group label {
+  font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--umber); display: block; margin-bottom: 10px; font-weight: 400;
+}
+.form-group input,
+.form-group select {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid rgba(28,43,26,0.18);
+  padding: 10px 0 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--charcoal);
+  outline: none;
+  appearance: none; -webkit-appearance: none;
+}
+.form-group select { cursor: pointer; }
+.form-group input::placeholder { color: rgba(28,43,26,0.25); }
+
+/* Input animated underline on focus */
+.form-group::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 0%; height: 1px; background: var(--moss);
+  transition: width .35s cubic-bezier(.16,1,.3,1);
+}
+.form-group:focus-within::after { width: 100%; }
+
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '↓'; position: absolute; right: 0; top: 50%;
+  transform: translateY(-50%); color: var(--umber); pointer-events: none; font-size: 13px;
+}
+
+.btn-submit {
+  width: 100%; background: var(--charcoal); color: var(--parchment);
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 18px; border: none; border-radius: 2px; cursor: pointer;
+  transition: background .25s, transform .15s, opacity .2s;
+  margin-top: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-submit:hover:not(:disabled) { background: var(--moss); transform: translateY(-1px); }
+.btn-submit:active:not(:disabled) { transform: translateY(0); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.btn-spinner {
+  width: 14px; height: 14px; flex-shrink: 0;
+  border: 1.5px solid rgba(240,232,213,0.3);
+  border-top-color: var(--parchment);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-submit.loading .btn-spinner { display: block; }
+.btn-submit.loading .btn-label { opacity: 0.7; }
+
+.form-privacy {
+  font-size: 11px; color: rgba(139,111,71,0.4);
+  margin-top: 16px; letter-spacing: 0.02em; line-height: 1.6;
+}
+.form-error {
+  font-size: 12px; margin-bottom: 12px;
+  display: none; text-align: left;
+  color: #7a3a1a;
+  background: rgba(122,58,26,0.07);
+  padding: 10px 14px; border-radius: 2px;
+  border-left: 2px solid rgba(122,58,26,0.3);
+}
+.form-success {
+  display: none; opacity: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px; font-style: italic; color: var(--moss);
+  line-height: 1.55; padding: 48px 0;
+  transition: opacity .7s ease;
+}
+.form-success.visible { opacity: 1; }
+.form-success-note {
+  display: block; font-family: 'DM Sans', sans-serif;
+  font-size: 12px; letter-spacing: 0.08em;
+  color: var(--umber); opacity: 0.5; margin-top: 18px;
+  font-style: normal; text-transform: uppercase;
+}
+
+@media (max-width: 600px) { #waitlist { padding: 80px 24px; } }
+
+/* ── FOOTER ── */
+footer { background: var(--charcoal); padding: 0 56px 48px; border-top: 1px solid rgba(168,184,154,0.07); }
+.footer-top {
+  border-bottom: 1px solid rgba(168,184,154,0.07);
+  padding: 48px 0 40px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 32px; margin-bottom: 40px;
+}
+.footer-brand .footer-logo {
+  font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--parchment);
+  display: block; margin-bottom: 6px;
+}
+.footer-tagline { font-size: 12px; color: var(--fog-dim); letter-spacing: 0.04em; }
+.footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 20px; }
+.footer-links { display: flex; gap: 28px; list-style: none; align-items: center; flex-wrap: wrap; }
+.footer-links a {
+  font-size: 11px; letter-spacing: 0.1em;
+  color: rgba(212,207,200,0.38); text-decoration: none;
+  text-transform: uppercase; transition: color .2s;
+}
+.footer-links a:hover { color: var(--sage); }
+
+.back-to-top {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(168,184,154,0.35); background: none; border: none;
+  cursor: pointer; padding: 0;
+  /* FIX: transition includes color so border animates too */
+  transition: color .2s;
+}
+.back-to-top:hover { color: var(--sage); }
+.back-to-top-arrow {
+  width: 20px; height: 20px;
+  border: 1px solid currentColor; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  /* FIX: transition includes transform AND inherits color from parent */
+  transition: transform .2s;
+}
+.back-to-top:hover .back-to-top-arrow { transform: translateY(-2px); }
+
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.footer-copy { font-size: 11px; color: rgba(212,207,200,0.18); letter-spacing: 0.04em; }
+.footer-made { font-size: 11px; color: rgba(212,207,200,0.15); letter-spacing: 0.04em; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+
+@media (max-width: 768px) {
+  footer { padding: 0 24px 40px; }
+  .footer-top { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .footer-right { align-items: flex-start; }
+  .footer-links { gap: 16px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+/* ── MODALS ── */
+.modal { display: none; position: fixed; inset: 0; z-index: 1000; justify-content: flex-end; }
+.modal.open { display: flex; }
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(26,26,24,0.65);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: backdropIn .3s ease forwards;
+}
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-panel {
+  position: relative; z-index: 2; width: 100%; max-width: 560px;
+  height: 100vh;
+  /* FIX: use 100dvh (dynamic viewport height) with fallback */
+  height: 100dvh;
+  background: var(--parchment); overflow-y: auto;
+  padding: 64px 52px 80px;
+  animation: panelIn .38s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes panelIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.modal-close {
+  position: absolute; top: 28px; right: 32px; background: none; border: none;
+  font-size: 24px; color: var(--umber); cursor: pointer; line-height: 1;
+  opacity: 0.45; transition: opacity .2s, transform .15s; padding: 4px 8px;
+}
+.modal-close:hover { opacity: 1; transform: rotate(90deg); }
+.modal-label {
+  display: block; font-family: 'DM Sans', sans-serif;
+  font-size: 10px; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--umber); margin-bottom: 18px;
+}
+.modal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(26px, 3.2vw, 40px); font-weight: 300; line-height: 1.15;
+  color: var(--charcoal); margin-bottom: 36px; padding-bottom: 28px;
+  border-bottom: 1px solid rgba(139,111,71,0.12);
+}
+.modal-body { display: flex; flex-direction: column; gap: 20px; }
+.modal-body h3 {
+  font-family: 'Cormorant Garamond', serif; font-size: 19px;
+  font-weight: 400; color: var(--charcoal); margin-top: 10px; margin-bottom: 2px;
+}
+.modal-body p { font-size: 14px; line-height: 1.82; color: #5a4e3e; font-weight: 300; }
+.modal-body a { color: var(--moss); text-underline-offset: 3px; }
+.modal-body a:hover { color: var(--umber); }
+.modal-sig { margin-top: 20px; padding-top: 28px; border-top: 1px solid rgba(139,111,71,0.12); }
+.modal-sig-line { display: block; width: 28px; height: 1px; background: var(--umber); opacity: 0.35; margin-bottom: 14px; }
+/* FIX: use more specific selector instead of !important */
+.modal-sig > p { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; color: var(--umber); }
+
+@media (max-width: 600px) { .modal-panel { max-width: 100%; padding: 52px 24px 64px; } }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo" id="navLogo">Ground</a>
+  <a href="#waitlist" class="nav-cta" data-goto="waitlist">Join the Waiting List</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-text">
+    <div class="hero-kicker">
+      <span class="hero-kicker-line"></span>
+      <span>Digital Detox &middot; Presence &middot; Ritual</span>
+    </div>
+    <h1 class="hero-headline">
+      <span class="line"><span>Stop Scrolling.</span></span>
+      <span class="line"><span>Start Feeling.</span></span>
+      <span class="line"><span>Come Back</span></span>
+      <span class="line"><span>to Ground.</span></span>
+    </h1>
+    <p class="hero-sub">A space for Gen Z to detox from the feed, reconnect with the people in front of them, and rediscover what being present actually feels like.</p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn-primary" data-goto="waitlist">Get Early Access</a>
+      <span class="hero-note">Free to join &nbsp;&middot;&nbsp; No commitment</span>
+    </div>
+  </div>
+
+  <div class="sphere-wrap" id="sphereWrap">
+    <div class="sphere-ring"></div>
+    <div class="sphere-ring"></div>
+    <div class="sphere"></div>
+  </div>
+
+  <div class="scroll-hint" id="scrollHint">
+    <div class="scroll-hint-track"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- WHAT IS GROUND -->
+<section id="what">
+  <div class="inner">
+    <div class="what-header">
+      <div>
+        <span class="section-label reveal">What is Ground</span>
+        <h2 class="reveal">Three ways to return<br>to what matters.</h2>
+      </div>
+      <p class="what-note reveal">Not a platform. Not a streak.<br>A practice you build with your hands.</p>
+    </div>
+    <div class="cards">
+      <div class="card reveal tilt-card">
+        <span class="card-index">01</span>
+        <h3>With Yourself</h3>
+        <p>Daily journaling prompts, breathwork guides, and offline challenges designed to quiet the noise and bring you back to your own voice.</p>
+      </div>
+      <div class="card reveal tilt-card" style="transition-delay:.1s">
+        <span class="card-index">02</span>
+        <h3>With Your People</h3>
+        <p>IRL meetup tools and shared analog rituals that turn a group chat into an actual gathering. No phones at the table.</p>
+      </div>
+      <div class="card reveal tilt-card" style="transition-delay:.2s">
+        <span class="card-index">03</span>
+        <h3>With Nature</h3>
+        <p>Location-aware nature walks, seasonal awareness prompts, and the simple reminder that the sky still exists outside your screen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE PROBLEM -->
+<section id="problem">
+  <div class="inner">
+    <div class="stat-block reveal">
+      <span class="stat-number" id="statNum">0</span>
+      <span class="stat-unit">times a day</span>
+      <div class="stat-track" id="statTrack"></div>
+    </div>
+    <div class="problem-text reveal" style="transition-delay:.12s">
+      <p class="stat-context">The average Gen Z checks their phone <em>96 times a day.</em></p>
+      <p class="stat-copy">Ground exists because that number should scare you. Not in a doomscroll way — in a quiet, honest, this-is-my-life way. We're not here to lecture. We're here to help you choose differently.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TEASER HOOK -->
+<section id="teaser">
+  <div class="teaser-inner">
+    <span class="section-label reveal">What's Coming</span>
+    <h2 class="reveal">Something is waiting<br>on the other side.</h2>
+    <p class="reveal" style="transition-delay:.1s">We're not going to tell you everything.<br>That's the point. Join the list. Find out when it's your turn.</p>
+    <div class="reveal" style="transition-delay:.2s">
+      <a href="#waitlist" class="btn-teaser" data-goto="waitlist">Reserve Your Spot</a>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST FORM -->
+<section id="waitlist">
+  <div class="inner">
+    <div class="waitlist-eyebrow reveal">
+      <span class="waitlist-eyebrow-line"></span>
+      <span>Early Access</span>
+      <span class="waitlist-eyebrow-line"></span>
+    </div>
+    <h2 class="reveal">Be among the first<br>to come back.</h2>
+    <p class="sub reveal">No spam. No noise. Just a quiet hello when we're ready for you.</p>
+    <p class="waitlist-count reveal">
+      <strong id="liveCount">247</strong> people already on the list
+    </p>
+
+    <form id="waitlistForm" class="reveal" novalidate>
+      <div class="form-group">
+        <label for="email">Your email</label>
+        <input type="email" id="email" name="email" placeholder="hello@yourname.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="pull">What pulls you away most?</label>
+        <div class="select-wrap">
+          <select id="pull" name="pull">
+            <option value="">Select one</option>
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+            <option value="doomscrolling">Doom Scrolling</option>
+            <option value="all">All of it</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <span class="btn-label">Ground Me</span>
+      </button>
+      <p class="form-privacy">Your email is only used to notify you when Ground launches. Nothing else, ever.</p>
+    </form>
+
+    <div class="form-success" id="formSuccess" role="status">
+      You're on the list.<br>Step outside for a moment.
+      <span class="form-success-note">We'll be in touch soon</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-logo">Ground</span>
+      <span class="footer-tagline">Come back to yourself.</span>
+    </div>
+    <div class="footer-right">
+      <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <span class="back-to-top-arrow" aria-hidden="true">↑</span>
+        <span>Back to top</span>
+      </button>
+      <ul class="footer-links">
+        <li><a href="#" onclick="openModal('modal-about'); return false;">About</a></li>
+        <li><a href="#" onclick="openModal('modal-privacy'); return false;">Privacy Policy</a></li>
+        <li><a href="#" onclick="openModal('modal-terms'); return false;">Terms &amp; Conditions</a></li>
+        <li><a href="https://instagram.com/grounddetox" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">&copy; 2025 Ground. All rights reserved.</span>
+    <span class="footer-made">Slow by design.</span>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal" id="modal-about" role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="modal-backdrop" onclick="closeModal('modal-about')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('modal-about')" aria-label="Close">&times;</button>
+    <span class="modal-label">About</span>
+    <h2 class="modal-title" id="about-title">We built Ground because something felt off.</h2>
+    <div class="modal-body">
+      <p>Not broken. Not catastrophic. Just — off. A quiet, creeping sense that we were spending our most alive hours watching other people live theirs.</p>
+      <p>Ground started as a question: what would it feel like to genuinely put the phone down — not as punishment, not as a detox challenge to post about — but as a real choice, made slowly, every day?</p>
+      <p>We're a small team of designers, writers, and people who spend too much time outdoors. We believe that presence isn't a productivity hack. It's the whole point.</p>
+      <p>Ground is not an app asking for your attention. It's a practice that asks for your intention.</p>
+      <p>We're launching soon. We're taking our time. We think you'll understand why.</p>
+      <div class="modal-sig">
+        <span class="modal-sig-line"></span>
+        <p>The Ground Team</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-privacy" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+  <div class="modal-backdrop" onclick="closeModal('modal-privacy')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('modal-privacy')" aria-label="Close">&times;</button>
+    <span class="modal-label">Privacy Policy</span>
+    <h2 class="modal-title" id="privacy-title">Your data. Kept quiet.</h2>
+    <div class="modal-body">
+      <h3>What we collect</h3>
+      <p>When you join the waitlist, we collect your email address and your response to the optional dropdown question. That's it. We don't ask for your name, your location, your birthday, or anything else.</p>
+      <h3>How we use it</h3>
+      <p>Your email is used solely to notify you when Ground is ready. We will not send you weekly newsletters, promotional blasts, or any communication that isn't directly relevant to your place on the waitlist.</p>
+      <h3>Who we share it with</h3>
+      <p>Nobody. We do not sell, rent, trade, or share your personal information with third parties for marketing purposes. We use a minimal, privacy-respecting email service to manage the waitlist. They are bound by strict data processing agreements.</p>
+      <h3>Cookies</h3>
+      <p>This website does not use tracking cookies. We do not use Google Analytics, Meta Pixel, or any third-party behavioural tracking. The only data stored is what you choose to give us.</p>
+      <h3>Your rights</h3>
+      <p>You can request deletion of your data at any time. We will remove your information within 7 days and confirm once done.</p>
+      <h3>Security</h3>
+      <p>We take reasonable technical precautions to protect your information. No system is perfectly secure, but we treat your data with care and limit access to it internally.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-terms" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+  <div class="modal-backdrop" onclick="closeModal('modal-terms')"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal('modal-terms')" aria-label="Close">&times;</button>
+    <span class="modal-label">Terms &amp; Conditions</span>
+    <h2 class="modal-title" id="terms-title">Straightforward terms. No surprises.</h2>
+    <div class="modal-body">
+      <h3>1. The waitlist</h3>
+      <p>By submitting your email, you are expressing interest in Ground and consenting to receive one communication from us when we launch. Joining the waitlist does not constitute a purchase, a subscription, or any financial commitment of any kind.</p>
+      <h3>2. No guarantees of access</h3>
+      <p>Being on the waitlist does not guarantee access to Ground upon launch. We will onboard users in the order and manner we see fit, and reserve the right to manage capacity as needed.</p>
+      <h3>3. Acceptable use</h3>
+      <p>This website is for personal, non-commercial use. You agree not to misuse this site, attempt to gain unauthorised access to any systems, or use automated tools to submit false entries to the waitlist.</p>
+      <h3>4. Intellectual property</h3>
+      <p>All content on this website — including copy, design, and visual elements — is the property of Ground. You may not reproduce or distribute any part of it without written permission.</p>
+      <h3>5. Limitation of liability</h3>
+      <p>Ground is provided as-is. We make no warranties about the availability of the service or that the website will be error-free. To the extent permitted by law, we are not liable for any damages arising from your use of this site.</p>
+      <h3>6. Changes to these terms</h3>
+      <p>We may update these terms from time to time. Continued use of the site after changes are posted constitutes acceptance of the revised terms.</p>
+      <h3>7. Governing law</h3>
+      <p>These terms are governed by the laws of the jurisdiction in which Ground is incorporated. Any disputes will be resolved in the courts of that jurisdiction.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ═══════════════════════════════════════════════════════════════
+  //  BACKEND SETUP — fill in both values before going live
+  //
+  //  SUPABASE (primary database — stores every submission)
+  //  1. Go to https://supabase.com → New project
+  //  2. In SQL Editor run:
+  //
+  //     CREATE TABLE waitlist (
+  //       id         BIGSERIAL PRIMARY KEY,
+  //       email      TEXT NOT NULL UNIQUE,
+  //       pull_from  TEXT,
+  //       created_at TIMESTAMPTZ DEFAULT NOW()
+  //     );
+  //     ALTER TABLE waitlist ENABLE ROW LEVEL SECURITY;
+  //     CREATE POLICY "anon insert" ON waitlist
+  //       FOR INSERT TO anon WITH CHECK (true);
+  //
+  //  3. Settings → API → copy Project URL and anon public key below
+  //
+  //  FORMSPREE (email notifications — get a new sign-up email each time)
+  //  1. Go to https://formspree.io → New form → "Ground Waitlist"
+  //  2. Copy the 8-char Form ID (e.g. "xpwzabcd") below
+  // ═══════════════════════════════════════════════════════════════
+  const SUPABASE_URL  = 'https://bwrvsuzlluwbcmfwyree.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_beTC4w3ENZKsMcQvkYlCUQ_x0Q2IreR';
+  const FORMSPREE_ID  = 'xykadjzp';
+
+  // Initialise Supabase only when credentials are real
+  const db = (SUPABASE_URL !== 'YOUR_SUPABASE_URL')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON)
+    : null;
+
+  // ── DOM REFS ──
+  const progressBar = document.getElementById('progress-bar');
+  const nav         = document.getElementById('nav');
+  const scrollHint  = document.getElementById('scrollHint');
+  const sphereWrap  = document.getElementById('sphereWrap');
+
+  // ── SINGLE SCROLL HANDLER ──
+  let scrollHintHidden = false;
+  window.addEventListener('scroll', () => {
+    const scrollY   = window.scrollY;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+    // Progress bar
+    progressBar.style.width = (maxScroll > 0 ? (scrollY / maxScroll) * 100 : 0) + '%';
+
+    // Nav
+    nav.classList.toggle('scrolled', scrollY > 60);
+
+    // FIX: Sphere parallax — only on desktop to avoid wasted work on mobile
+    if (sphereWrap && window.innerWidth > 900) {
+      sphereWrap.style.transform = `translateY(${scrollY * 0.28}px)`;
+    }
+
+    // FIX: Hide scroll hint after first scroll
+    if (!scrollHintHidden && scrollY > 40) {
+      scrollHintHidden = true;
+      scrollHint.classList.add('hidden');
+    }
+  }, { passive: true });
+
+  // ── NAV LOGO → TOP ──
+  document.getElementById('navLogo').addEventListener('click', e => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ── BACK TO TOP ──
+  document.getElementById('backToTop').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ── SCROLL TO WAITLIST ──
+  function scrollToWaitlist(e) {
+    e.preventDefault();
+    document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.querySelectorAll('[data-goto="waitlist"]').forEach(el => {
+    el.addEventListener('click', scrollToWaitlist);
+  });
+
+  // ── SCROLL REVEAL ──
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        if (entry.target.classList.contains('stat-block')) startCounter();
+        revealObserver.unobserve(entry.target); // unobserve after trigger
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── NUMBER COUNTER ──
+  let counted = false;
+  function startCounter() {
+    if (counted) return;
+    counted = true;
+    const el    = document.getElementById('statNum');
+    const track = document.getElementById('statTrack');
+    const target = 96, duration = 2000, start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased    = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target);
+      if (progress < 1) { requestAnimationFrame(tick); }
+      else { el.textContent = target; track.classList.add('run'); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ── LIVE WAITLIST COUNTER (subtle FOMO — increments slowly) ──
+  const liveCount = document.getElementById('liveCount');
+  let count = 247;
+  function nudgeCount() {
+    if (Math.random() < 0.3) {
+      count += 1;
+      liveCount.textContent = count;
+    }
+    setTimeout(nudgeCount, 8000 + Math.random() * 12000);
+  }
+  setTimeout(nudgeCount, 5000);
+
+  // ── CARD TILT (JS-managed smooth reset) ──
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      // Remove transition during move for instant tracking
+      card.style.transition = 'background .3s ease, border-color .3s ease';
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width  - 0.5;
+      const y = (e.clientY - r.top)  / r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) scale(1.01)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      // Re-add transform to transition on leave for smooth reset
+      card.style.transition = 'background .3s ease, border-color .3s ease, transform .4s cubic-bezier(.16,1,.3,1)';
+      card.style.transform  = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale(1)';
+    });
+  });
+
+  // ── MODALS ──
+  function openModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    m.querySelector('.modal-panel').scrollTop = 0;
+    // Move focus to the close button for accessibility
+    setTimeout(() => m.querySelector('.modal-close').focus(), 50);
+  }
+  function closeModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+      document.body.style.overflow = '';
+    }
+  });
+
+  // ── FORM ──
+  const form      = document.getElementById('waitlistForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorEl   = document.getElementById('form-error');
+  const emailEl   = document.getElementById('email');
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.style.display = 'block';
+  }
+  function clearError() {
+    errorEl.textContent = '';
+    errorEl.style.display = 'none';
+  }
+
+  emailEl.addEventListener('input', clearError);
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearError();
+
+    const email   = emailEl.value.trim();
+    const pull    = document.getElementById('pull').value;
+    const isDemoMode = !db && FORMSPREE_ID === 'YOUR_FORMSPREE_ID';
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('Please enter a valid email address.');
+      emailEl.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+
+    try {
+      if (isDemoMode) {
+        // ── Demo mode: no credentials configured yet ──
+        await new Promise(r => setTimeout(r, 1000));
+
+      } else {
+        // ── STEP 1: Supabase — write to database ──
+        if (db) {
+          const { error: dbError } = await db
+            .from('waitlist')
+            .insert({ email, pull_from: pull || null });
+
+          if (dbError) {
+            // Postgres unique violation = already on the list
+            if (dbError.code === '23505') {
+              throw new Error("You're already on the list. We'll be in touch soon.");
+            }
+            throw new Error(dbError.message || 'Something went wrong. Please try again.');
+          }
+        }
+
+        // ── STEP 2: Formspree — email notification (fire-and-forget) ──
+        if (FORMSPREE_ID !== 'YOUR_FORMSPREE_ID') {
+          fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body:    JSON.stringify({ email, pull_from: pull })
+          }).catch(() => {}); // Silent — database is source of truth
+        }
+      }
+
+      // ── Success ──
+      count += 1;
+      liveCount.textContent = count;
+      form.style.display = 'none';
+      const success = document.getElementById('formSuccess');
+      success.style.display = 'block';
+      setTimeout(() => success.classList.add('visible'), 10);
+
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('loading');
+      showError(err.message || 'Something went wrong. Please try again.');
+    }
+  });
+</script>
+</body>
+</html>
